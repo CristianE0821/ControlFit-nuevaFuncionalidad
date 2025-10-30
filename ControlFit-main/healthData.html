@@ -260,7 +260,7 @@
 <body>
     <div class="container">
         <div class="logo">
-            <h1>💪 ControlFit</h1>
+            <h1>ControlFit</h1>
             <p>Registro de Datos de Salud</p>
         </div>
         
@@ -344,7 +344,28 @@
                     <label for="frecuenciaCardiaca">Frecuencia Cardíaca (bpm)</label>
                         <input type="number" id="frecuenciaCardiaca" name="heartRate" step="0,1"required>
                     </div>
-                </div>    
+                </div>   
+                <!-- Objetivo e intensidad (insertar dentro de form#healthForm) -->
+            <h3>Objetivo e Intensidad</h3>
+
+            <label for="objetivoEntrenamiento">Objetivo de Entrenamiento</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+            <select id="objetivoEntrenamiento" style="flex:1;">
+                <option value="">-- Seleccionar objetivo --</option>
+            </select>
+            <button id="btnAddObjetivo" type="button" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;">+ Añadir</button>
+            </div>
+
+            <p id="descripcionObjetivo" style="margin-top:8px;color:#555;"></p>
+
+            <label for="intensidadSelect">Intensidad</label>
+            <select id="intensidadSelect">
+            <option value="">-- Seleccionar intensidad --</option>
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+            </select>
+ 
             <!-- Botones -->
             <div class="btn-container">
                 <button type="reset" class="btn btn-reset">Limpiar</button>
