@@ -7,27 +7,64 @@ export function initDB() {
 
     request.onsuccess = (event) => {
       db = event.target.result;
-      console.log("✅ Base de datos abierta correctamente:", db.name);
+      console.log("Base de datos abierta correctamente:", db.name);
       resolve(db);
     };
 
     request.onerror = (event) => {
-      console.error("❌ Error al abrir la base de datos:", event.target.error);
+      console.error("Error al abrir la base de datos:", event.target.error);
       reject(event.target.error);
     };
 
     request.onupgradeneeded = (event) => {
-      console.log("🔄 Creando/actualizando estructura de la base de datos...");
+      console.log("Creando/actualizando estructura de la base de datos...");
       const db = event.target.result;
       crearTablas(db);
     };
+
   });
 }
 
 function crearTablas(db) {
+   // === AÑADIR DENTRO de onupgradeneeded ===
+
+// --- Asegurar índices/columnas en Usuario ---
+if (!db.objectStoreNames.contains("Usuario")) {
+  const s = db.createObjectStore("Usuario", { keyPath: "id_usuario", autoIncrement: true });
+  s.createIndex("usuario", "usuario", { unique: true });
+  s.createIndex("email", "email", { unique: true });
+  // índices extra para nuevos campos:
+  s.createIndex("edad", "edad", { unique: false });
+  s.createIndex("tipoSangre", "tipoSangre", { unique: false });
+  s.createIndex("altura", "altura", { unique: false });
+  s.createIndex("peso", "peso", { unique: false });
+  s.createIndex("pecho", "pecho", { unique: false });
+  s.createIndex("cintura", "cintura", { unique: false });
+  s.createIndex("cadera", "cadera", { unique: false });
+  s.createIndex("brazo", "brazo", { unique: false });
+  s.createIndex("presionArterial", "presionArterial", { unique: false });
+  s.createIndex("frecuenciaCardiaca", "frecuenciaCardiaca", { unique: false });
+  s.createIndex("objetivoEntrenamiento", "objetivoEntrenamiento", { unique: false });
+  s.createIndex("intensidad", "intensidad", { unique: false });
+} else {
+  // Si la store ya existe en esta versión, intenta crear índices faltantes (en onupgradeneeded solo)
+  try {
+    const tx = event.target.transaction;
+    const store = tx.objectStore("Usuario");
+    const campos = ["edad","tipoSangre","altura","peso","pecho","cintura","cadera","brazo","presionArterial","frecuenciaCardiaca","objetivoEntrenamiento","intensidad"];
+    campos.forEach(c => { if (!store.indexNames.contains(c)) store.createIndex(c, c, { unique:false }); });
+  } catch (err) { /* no crítico */ }
+}
+
+// --- OBJETIVOS store ---
+if (!db.objectStoreNames.contains("Objetivos")) {
+  const objetivos = db.createObjectStore("Objetivos", { keyPath: "id_objetivo", autoIncrement: true });
+  objetivos.createIndex("nombreObjetivo", "nombreObjetivo", { unique: true });
+  objetivos.createIndex("descripcion", "descripcion", { unique: false });
+}
   // USUARIO
   if (!db.objectStoreNames.contains("Usuario")) {
-    console.log("📝 Creando tabla Usuario...");
+    console.log("Creando tabla Usuario...");
     const usuario = db.createObjectStore("Usuario", {
       keyPath: "id_usuario",
       autoIncrement: true,
@@ -53,7 +90,7 @@ function crearTablas(db) {
 
   // MÁQUINAS
   if (!db.objectStoreNames.contains("Maquinas")) {
-    console.log("📝 Creando tabla Maquinas...");
+    console.log("Creando tabla Maquinas...");
     const maquinas = db.createObjectStore("Maquinas", {
       keyPath: "id_maquina",
       autoIncrement: true,
@@ -66,7 +103,7 @@ function crearTablas(db) {
 
   // EJERCICIOS
   if (!db.objectStoreNames.contains("Ejercicios")) {
-    console.log("📝 Creando tabla Ejercicios...");
+    console.log("Creando tabla Ejercicios...");
     const ejercicios = db.createObjectStore("Ejercicios", {
       keyPath: "id_ejercicio",
       autoIncrement: true,
@@ -80,7 +117,7 @@ function crearTablas(db) {
 
   // RUTINAS
   if (!db.objectStoreNames.contains("Rutinas")) {
-    console.log("📝 Creando tabla Rutinas...");
+    console.log("Creando tabla Rutinas...");
     const rutinas = db.createObjectStore("Rutinas", {
       keyPath: "id_rutina",
       autoIncrement: true,
@@ -91,7 +128,7 @@ function crearTablas(db) {
     rutinas.createIndex("fecha", "fecha", { unique: false });
   }
 
-  console.log("✅ Todas las tablas creadas exitosamente");
+  console.log("Todas las tablas creadas exitosamente");
 }
 // USUARIO - Agregar
 export function addUser(usuario) {
@@ -101,12 +138,12 @@ export function addUser(usuario) {
     const request = store.add(usuario);
 
     request.onsuccess = () => {
-      console.log("✅ Usuario agregado con ID:", request.result);
+      console.log("Usuario agregado con ID:", request.result);
       resolve(request.result);
     };
 
     request.onerror = () => {
-      console.error("❌ Error al agregar usuario:", request.error);
+      console.error("Error al agregar usuario:", request.error);
       reject("Error al agregar usuario");
     };
   });
@@ -161,12 +198,12 @@ export function updateUser(idUsuario, datosActualizados) {
     const request = store.put(datosActualizados);
 
     request.onsuccess = () => {
-      console.log("✅ Usuario actualizado con ID:", request.result);
+      console.log("Usuario actualizado con ID:", request.result);
       resolve(request.result);
     };
 
     request.onerror = () => {
-      console.error("❌ Error al actualizar usuario:", request.error);
+      console.error("Error al actualizar usuario:", request.error);
       reject("Error al actualizar usuario");
     };
   });
@@ -180,12 +217,12 @@ export function addSalud(saludData) {
     const request = store.add(saludData);
 
     request.onsuccess = () => {
-      console.log("✅ Datos de salud guardados con ID:", request.result);
+      console.log("Datos de salud guardados con ID:", request.result);
       resolve(request.result);
     };
 
     request.onerror = () => {
-      console.error("❌ Error al guardar salud:", request.error);
+      console.error("Error al guardar salud:", request.error);
       reject("Error al guardar datos de salud");
     };
   });
@@ -241,12 +278,12 @@ export function updateSalud(id, saludData) {
     const request = store.put(saludData);
 
     request.onsuccess = () => {
-      console.log("✅ Datos de salud actualizados con ID:", request.result);
+      console.log("Datos de salud actualizados con ID:", request.result);
       resolve(request.result);
     };
 
     request.onerror = () => {
-      console.error("❌ Error al actualizar salud:", request.error);
+      console.error("Error al actualizar salud:", request.error);
       reject("Error al actualizar datos de salud");
     };
   });
@@ -260,7 +297,7 @@ export function deleteSalud(id) {
     const request = store.delete(id);
 
     request.onsuccess = () => {
-      console.log("✅ Registro de salud eliminado");
+      console.log("Registro de salud eliminado");
       resolve("Registro eliminado");
     };
 
@@ -320,6 +357,45 @@ export function addRutina(rutina) {
     };
   });
 }
+
+// === OBJETIVOS ===
+export function addObjetivo(obj) {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction("Objetivos", "readwrite");
+      const store = tx.objectStore("Objetivos");
+      const req = store.add(obj);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = (e) => reject(e.target.error);
+    } catch (err) { reject(err); }
+  });
+}
+
+export function getAllObjetivos() {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction("Objetivos", "readonly");
+      const store = tx.objectStore("Objetivos");
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = (e) => reject(e.target.error);
+    } catch (err) { reject(err); }
+  });
+}
+
+export function getObjetivoByName(name) {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction("Objetivos", "readonly");
+      const store = tx.objectStore("Objetivos");
+      const idx = store.index("nombreObjetivo");
+      const req = idx.get(name);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = (e) => reject(e.target.error);
+    } catch (err) { reject(err); }
+  });
+}
+
 
 // Exportar la instancia de db para uso directo
 export function getDB() {
